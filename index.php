@@ -16,7 +16,7 @@ include 'includes/header.php';
 <!-- HERO: "Masih layak dimakan?"-->
 <header class="hero-kanvas">
 
-  <h1 class="judul-raksasa" data-pecah>Masih layak dimakan?</h1>
+  <h1 class="judul-raksasa" data-pecah>Masihkah layak untuk dimakan?</h1>
   <div class="hero-ruang" aria-hidden="true"></div>
   <p class="hero-sub">Isi nama, jenis, tanggal beli, dan tempat simpan. Kamu langsung tahu makanannya masih aman atau harus dibuang.</p>
   <a href="cekform.php" class="btn btn-primary btn-lg px-5">Cek sekarang</a>

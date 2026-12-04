@@ -639,8 +639,8 @@ legend.form-label {
 
 .judul-raksasa {
     font-size: clamp(2.8rem, 10vw, 8rem);
-    color: var(--krem);
-    text-shadow: 0 5px 0 var(--hutan-tua), 0 9px 0 rgba(23, 58, 43, .35);
+    color: var(--matahari);
+    text-shadow: 0 5px 0 var(--jeruk), 0 9px 0 rgba(23, 58, 43, .35);
     margin: 0 0 1rem;
     max-width: 12ch;
 }
