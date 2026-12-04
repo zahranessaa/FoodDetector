@@ -1,5 +1,6 @@
 <?php
 $judul = 'Food Dictionary';
+$aktif = 'ensiklopedia';
 
 include 'includes/header.php';
 
@@ -15,8 +16,10 @@ $filter = ['Semua', 'Lauk berkuah/santan', 'Lauk biasa', 'Snack', 'Sayur-mayur']
 ?>
 
 <main class="container py-5">
-  <h1 class="mb-2">Food Dictionary</h1>
-  <p class="fs-5 text-muted-cmb mb-4">Perkiraan daya tahan berbagai makanan sesuai tempat penyimpanannya.</p>
+  <div class="judul-kotak" data-reveal="pop">
+    <h1>Food Dictionary</h1>
+    <p class="fs-5 mb-0">Perkiraan daya tahan berbagai makanan sesuai tempat penyimpanannya.</p>
+  </div>
 
   <div class="mb-3" style="max-width: 560px">
     <label for="cari" class="visually-hidden">Cari makanan</label>
@@ -36,12 +39,12 @@ $filter = ['Semua', 'Lauk berkuah/santan', 'Lauk biasa', 'Snack', 'Sayur-mayur']
 
   <div class="alert alert-warning d-flex gap-2 align-items-center" role="note">
     <i class="bi bi-info-circle-fill"></i>
-    Data di halaman ini masih contoh. Ganti dengan sumber resmi (Kemenkes atau BPOM) sebelum dipakai.
+    Data di halaman ini masih contoh.
   </div>
 
   <div class="row g-4" id="daftar">
-    <?php foreach ($items as $it): ?>
-      <div class="col-md-6 col-lg-4 item" data-nama="<?= htmlspecialchars(strtolower($it['nama'])) ?>" data-jenis="<?= htmlspecialchars($it['jenis']) ?>">
+    <?php foreach ($items as $n => $it): ?>
+      <div class="col-md-6 col-lg-4 item" data-reveal="miring" style="--d:<?= $n % 3 ?>" data-nama="<?= htmlspecialchars(strtolower($it['nama'])) ?>" data-jenis="<?= htmlspecialchars($it['jenis']) ?>">
         <article class="cmb-card-sm p-4 h-100 d-flex flex-column gap-3">
           <div>
             <span class="chip mb-2"><?= htmlspecialchars($it['jenis']) ?></span>

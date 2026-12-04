@@ -7,10 +7,12 @@ $error = $error ?? null;
 ?>
 
 <main class="container py-5" style="max-width: 480px">
-  <h1 class="text-center mb-2">Masuk</h1>
-  <p class="text-center text-muted-cmb mb-4">Masuk untuk memakai dashboard premium.</p>
+  <div class="judul-kotak" data-reveal="pop">
+    <h1>Masuk</h1>
+    <p class="mb-0">Masuk untuk memakai dashboard premium.</p>
+  </div>
 
-  <form method="post" action="login.php" class="cmb-card p-4" novalidate>
+  <form method="post" action="login.php" class="cmb-card p-4" novalidate data-reveal="miring">
     <?php if ($error): ?>
       <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
