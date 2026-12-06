@@ -15,21 +15,16 @@ $jenisList = [
   'kuah'           => 'Berkuah',
   'kaleng_kemasan' => 'Makanan Kaleng & Kemasan',
   'roti'           => 'Roti & Kue',
-  'camilan'        => 'Camilan',
-  'bumbu'          => 'Saus & Bumbu',
+  'bumbu'          => 'Bumbu',
+  'saus'           => 'Saus',
   'frozen_food'    => 'Frozen Food',
   'minuman'        => 'Minuman',
 ];
 $tempatList = [
-  'terbuka'  => ['Ruangan terbuka',  'bi-sun'],
-  'tertutup' => ['Ruangan tertutup', 'bi-house-door'],
-  'kulkas'   => ['Suhu dingin',      'bi-snow'],
+  'ruang'   => ['Suhu ruang',   'bi-house-door'],
+  'kulkas'  => ['Kulkas', 'bi-thermometer-snow'],
+  'freezer' => ['Freezer',           'bi-snow2'],
 ];
-$matangList = [
-  'mentah' => ['Mentah', 'bi-basket'],
-  'matang' => ['Matang', 'bi-fire'],
-];
-$hariIni = $hariIni ?? date('Y-m-d');
 ?>
 <div class="mb-4">
   <label for="<?= $pfx ?>nama" class="form-label">Nama makanan</label>
@@ -48,21 +43,10 @@ $hariIni = $hariIni ?? date('Y-m-d');
   </div>
 </fieldset>
 
-<fieldset class="mb-4 opsi opsi-matang">
-  <legend class="form-label">Tingkat kematangan</legend>
-  <div class="row g-2">
-    <?php $n = 0; foreach ($matangList as $val => [$label, $ikon]): $n++; ?>
-      <div class="col-sm-6">
-        <input type="radio" class="btn-check" name="kematangan" id="<?= $pfx ?>m<?= $n ?>" value="<?= $val ?>" <?= $n === 1 ? 'checked' : '' ?>>
-        <label class="btn" for="<?= $pfx ?>m<?= $n ?>"><i class="bi <?= $ikon ?>"></i> <?= $label ?></label>
-      </div>
-    <?php endforeach; ?>
-  </div>
-</fieldset>
-
 <div class="mb-4">
-  <label for="<?= $pfx ?>tglBeli" class="form-label">Tanggal beli</label>
-  <input id="<?= $pfx ?>tglBeli" name="tglBeli" type="date" class="form-control" value="<?= $hariIni ?>" max="<?= $hariIni ?>" required>
+  <label for="<?= $pfx ?>waktuBeli" class="form-label">Waktu dimasak / mulai disimpan</label>
+  <input id="<?= $pfx ?>waktuBeli" name="waktuBeli" type="datetime-local" class="form-control" required>
+  <div class="form-text">Isi sejak kapan makanan ini matang atau disimpan di tempat tersebut.</div>
 </div>
 
 <fieldset class="mb-4 opsi opsi-tempat">
