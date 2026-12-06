@@ -81,7 +81,7 @@
 
     /* ---- DATA BATAS WAKTU (khusus makanan matang) ----
        Semua dalam satuan JAM. null = tidak disarankan disimpan di tempat itu.
-       Kunci jenis HARUS sama dengan value <option> jenis di form. */
+       Kunci jenis harus sama dengan value <option> jenis di form. */
     var JAM = 1, HARI = 24, MGG = 168, BLN = 720;
     var AMBANG_HATI = 0.5;   // umur > 50% batas = "Hati-hati", > 100% = "Tidak layak"
 
