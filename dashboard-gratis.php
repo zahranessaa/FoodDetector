@@ -1,4 +1,9 @@
 <?php
+require 'includes/db.php';
+wajib_login();
+if (premium_sampai($pdo, user_id())) { header('Location: dashboard-premium.php'); exit; }
+
+$riwayat = ambil_riwayat($pdo, user_id(), 4);
 $judul = 'Dashboard';
 $aktif = '';
 include 'includes/header.php';
@@ -7,13 +12,10 @@ include 'includes/header.php';
 <main class="container py-5">
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-5" data-reveal="pop">
     <div>
-      <h1 class="mb-2">Halo, Nessa</h1>
+      <h1 class="mb-2">Halo, <?= e($_SESSION['nama'] ?? '') ?></h1>
       <span class="badge badge-gratis">Paket Gratis</span>
     </div>
-    <div class="btn-group btn-group-sm" role="group" aria-label="Pratinjau">
-      <a class="btn btn-outline-dark active" href="dashboard-gratis.php">Lihat gratis</a>
-      <a class="btn btn-outline-dark" href="dashboard-premium.php">Lihat premium</a>
-    </div>
+    <a class="btn btn-outline-dark btn-sm" href="logout.php">Keluar</a>
   </div>
 
   <div class="kartu-hijau p-4 mb-5" data-reveal="kiri">
@@ -25,24 +27,13 @@ include 'includes/header.php';
 
   <div class="cmb-card-sm p-4 mb-5" data-reveal="naik">
     <h2 class="h5 mb-2">Riwayat cek terakhir</h2>
-    <ul class="daftar-riwayat">
-      <li>
-        <span><strong>Opor ayam</strong> <span class="chip-outline">Berkuah/santan</span></span>
-        <span class="d-flex align-items-center gap-3"><span class="pill-status status-tidak"><i class="bi bi-x-circle-fill" aria-hidden="true"></i> Tidak layak</span><span class="small text-muted-cmb">26 Nov 2026</span></span>
-      </li>
-      <li>
-        <span><strong>Soto ayam</strong> <span class="chip-outline">Lauk biasa</span></span>
-        <span class="d-flex align-items-center gap-3"><span class="pill-status status-hati"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Hati-hati</span><span class="small text-muted-cmb">26 Nov 2026</span></span>
-      </li>
-      <li>
-        <span><strong>Keripik singkong</strong> <span class="chip-outline">Snack</span></span>
-        <span class="d-flex align-items-center gap-3"><span class="pill-status status-layak"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Masih layak</span><span class="small text-muted-cmb">26 Nov 2026</span></span>
-      </li>
-      <li>
-        <span><strong>Sayur asem</strong> <span class="chip-outline">Sayur-mayur</span></span>
-        <span class="d-flex align-items-center gap-3"><span class="pill-status status-layak"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Masih layak</span><span class="small text-muted-cmb">26 Nov 2026</span></span>
-      </li>
-    </ul>
+    <?php if ($riwayat): ?>
+      <ul class="daftar-riwayat">
+        <?php foreach ($riwayat as $r) echo baris_riwayat($r); ?>
+      </ul>
+    <?php else: ?>
+      <p class="text-muted-cmb">Belum ada riwayat. <a href="cekform.php" class="fw-bold">Cek makanan pertamamu</a>.</p>
+    <?php endif; ?>
     <a href="ensiklopedia.php" class="fw-bold text-decoration-none">Lihat semua di Ensiklopedia <i class="bi bi-arrow-right"></i></a>
   </div>
 

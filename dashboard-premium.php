@@ -1,4 +1,12 @@
 <?php
+require 'includes/db.php';
+wajib_login();
+$sampai = premium_sampai($pdo, user_id());
+if (!$sampai) { header('Location: dashboard-gratis.php'); exit; }
+
+$riwayat = ambil_riwayat($pdo, user_id(), 5);
+$faqList = $pdo->query("SELECT faq_id, pertanyaan FROM faq ORDER BY faq_id")->fetchAll();
+
 $judul = 'Dashboard';
 $aktif = '';
 include 'includes/header.php';
@@ -9,14 +17,14 @@ $hariIni = date('Y-m-d');
 <main class="container py-5">
   <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4" data-reveal="pop">
     <div>
-      <h1 class="mb-2">Halo, Nessa</h1>
+      <h1 class="mb-2">Halo, <?= e($_SESSION['nama'] ?? '') ?></h1>
       <span class="badge badge-premium">Paket Premium</span>
     </div>
   </div>
 
   <div class="strip-premium p-3 mb-5 d-flex align-items-center gap-2" data-reveal="naik">
     <i class="bi bi-patch-check-fill fs-5" style="color: var(--cmb-green)"></i>
-    <span class="fw-semibold">Paket Premium aktif sampai [TANGGAL]</span>
+    <span class="fw-semibold">Paket Premium aktif sampai <?= e(tgl_indo($sampai)) ?></span>
   </div>
 
   <div class="row g-4 g-lg-5 mb-5 justify-content-center">
@@ -46,28 +54,13 @@ $hariIni = date('Y-m-d');
   <div class="col-lg-6" data-reveal="kiri">
     <div class="cmb-card-sm p-4 h-100">
       <h2 class="h5 mb-2">Riwayat cek</h2>
-              <ul class="daftar-riwayat">
-                      <li>
-              <span><strong>Rendang</strong> <span class="chip-outline">Berkuah/santan</span></span>
-              <span class="d-flex align-items-center gap-3"><span class="pill-status status-hati"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Hati-hati</span><span class="small text-muted-cmb">26 Nov 2026</span></span>
-            </li>
-                      <li>
-              <span><strong>Opor ayam</strong> <span class="chip-outline">Berkuah/santan</span></span>
-              <span class="d-flex align-items-center gap-3"><span class="pill-status status-tidak"><i class="bi bi-x-circle-fill" aria-hidden="true"></i> Tidak layak</span><span class="small text-muted-cmb">26 Nov 2026</span></span>
-            </li>
-                      <li>
-              <span><strong>Soto ayam</strong> <span class="chip-outline">Lauk biasa</span></span>
-              <span class="d-flex align-items-center gap-3"><span class="pill-status status-hati"><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Hati-hati</span><span class="small text-muted-cmb">26 Nov 2026</span></span>
-            </li>
-                      <li>
-              <span><strong>Keripik singkong</strong> <span class="chip-outline">Snack</span></span>
-              <span class="d-flex align-items-center gap-3"><span class="pill-status status-layak"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Masih layak</span><span class="small text-muted-cmb">26 Nov 2026</span></span>
-            </li>
-                      <li>
-              <span><strong>Sayur asem</strong> <span class="chip-outline">Sayur-mayur</span></span>
-              <span class="d-flex align-items-center gap-3"><span class="pill-status status-layak"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Masih layak</span><span class="small text-muted-cmb">26 Nov 2026</span></span>
-            </li>
-                  </ul>
+<?php if ($riwayat): ?>
+        <ul class="daftar-riwayat">
+          <?php foreach ($riwayat as $r) echo baris_riwayat($r); ?>
+        </ul>
+      <?php else: ?>
+        <p class="text-muted-cmb">Belum ada riwayat cek.</p>
+      <?php endif; ?>
           </div>
   </div>
 
@@ -95,11 +88,9 @@ $hariIni = date('Y-m-d');
         <label for="pilih-pertanyaan" class="visually-hidden">Pilih pertanyaan untuk dokter</label>
         <select id="pilih-pertanyaan" class="form-select" required>
             <option value="" selected disabled>Pilih pertanyaan...</option>
-            <option value="cek-tes">bagaimana cara mengetahui makanan sudah basi?</option>
-            <option value="durasi">berapa lama makanan boleh di suhu ruang?</option>
-            <option value="asam">apakah makanan berbau sedikit asam boleh dimakan jika dipanaskan?</option>
-            <option value="simpan">bagaimana menyimpan makanan sisa dengan baik?</option>
-            <option value="akurat">apakah hasil food detector 100% akurat?</option>
+            <?php foreach ($faqList as $f): ?>
+            <option value="<?= (int)$f['faq_id'] ?>"><?= e($f['pertanyaan']) ?></option>
+            <?php endforeach; ?>
             </select>
         <button type="submit" id="kirim-chat" class="tombol-kirim" aria-label="Kirim pertanyaan" disabled>
             <i class="bi bi-send-fill"></i>

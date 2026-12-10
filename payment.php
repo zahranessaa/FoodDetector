@@ -1,14 +1,27 @@
 <?php
-$paketList = [
-  'bulan' => ['nama' => 'Premium Bulanan', 'harga' => '100 M', 'per' => 'bulan', 'bulan' => 1],
-  'tahun' => ['nama' => 'Premium Tahunan', 'harga' => '150 M', 'per' => 'tahun', 'bulan' => 12],
-];
+require 'includes/db.php';
+wajib_login();
+
+$planMap = ['bulan' => 1, 'tahun' => 2];
 $kodePaket = $_GET['paket'] ?? '';
-if (!isset($paketList[$kodePaket])) {
+if (!isset($planMap[$kodePaket])) {
     header('Location: langganan.php');
     exit;
 }
-$paket = $paketList[$kodePaket];
+$st = $pdo->prepare("SELECT * FROM subscription_plans WHERE plan_id = ?");
+$st->execute([$planMap[$kodePaket]]);
+$plan = $st->fetch();
+if (!$plan) { header('Location: langganan.php'); exit; }
+$paket = [
+  'nama'  => 'Premium ' . $plan['nama_paket'],
+  'harga' => rupiah($plan['harga']),
+  'per'   => $kodePaket,
+  'bulan' => $kodePaket === 'tahun' ? 12 : 1,
+];
+
+$u = $pdo->prepare("SELECT nama, email FROM users WHERE user_id = ?");
+$u->execute([user_id()]);
+$akun = $u->fetch();
 
 $judul = 'Payment';
 $aktif = 'langganan';
@@ -52,12 +65,12 @@ $metodeList = [
 
         <div class="mb-4">
           <label for="nama" class="form-label">Nama lengkap</label>
-          <input id="nama" name="nama" type="text" class="form-control" maxlength="100" placeholder="nama sesuai akun" autocomplete="name" required>
+          <input id="nama" name="nama" type="text" class="form-control" maxlength="100" placeholder="nama sesuai akun" autocomplete="name" value="<?= e($akun['nama'] ?? '') ?>" required>
         </div>
 
         <div class="mb-4">
           <label for="email" class="form-label">Email</label>
-          <input id="email" name="email" type="email" class="form-control" maxlength="120" placeholder="nama@email.com" autocomplete="email" required>
+          <input id="email" name="email" type="email" class="form-control" maxlength="120" placeholder="nama@email.com" autocomplete="email" value="<?= e($akun['email'] ?? '') ?>" required>
         </div>
 
         <fieldset class="mb-4 opsi opsi-bayar">

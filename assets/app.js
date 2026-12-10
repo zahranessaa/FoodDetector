@@ -79,30 +79,7 @@
 
     /*4. CEK FORM → STRUK (hasil hanya muncul setelah tombol diklik (struk)) */
 
-    /* ---- DATA BATAS WAKTU (khusus makanan matang) ----
-       Semua dalam satuan JAM. null = tidak disarankan disimpan di tempat itu.
-       Kunci jenis harus sama dengan value <option> jenis di form. */
-    var JAM = 1, HARI = 24, MGG = 168, BLN = 720;
-    var AMBANG_HATI = 0.5;   // umur > 50% batas = "Hati-hati", > 100% = "Tidak layak"
-
-    var BATAS = {
-        karbohidrat:    { ruang: 2 * JAM,  kulkas: 4 * HARI, freezer: 2 * BLN },
-        unggas:         { ruang: 2 * JAM,  kulkas: 3 * HARI, freezer: 4 * BLN },
-        telur:          { ruang: 2 * JAM,  kulkas: 7 * HARI, freezer: null },
-        sayur:          { ruang: 2 * JAM,  kulkas: 3 * HARI, freezer: 2 * BLN },
-        kedelai:        { ruang: 3 * JAM,  kulkas: 4 * HARI, freezer: 2 * BLN },
-        kaleng_kemasan: { ruang: 3 * JAM,  kulkas: 4 * HARI, freezer: 3 * BLN },
-        frozen_food:    { ruang: 2 * JAM,  kulkas: 5 * HARI, freezer: 2 * BLN },
-        daging_merah:   { ruang: 2 * JAM,  kulkas: 3 * HARI, freezer: 3 * BLN },
-        seafood:        { ruang: 2 * JAM,  kulkas: 4 * HARI, freezer: 1 * BLN },
-        susu:           { ruang: 2 * JAM,  kulkas: 7 * HARI, freezer: 3 * BLN },
-        buah:           { ruang: 3 * HARI, kulkas: 7 * HARI, freezer: 6 * BLN },
-        bumbu:          { ruang: 1 * HARI, kulkas: 2 * MGG,  freezer: 6 * BLN },
-        kuah:           { ruang: 2 * JAM,  kulkas: 4 * HARI, freezer: 3 * BLN },
-        roti:           { ruang: 4 * HARI, kulkas: 7 * HARI, freezer: 3 * BLN },   
-        saus:           { ruang: 2 * HARI, kulkas: 2 * MGG,  freezer: 3 * BLN },
-        minuman:        { ruang: 4 * JAM,  kulkas: 3 * HARI, freezer: 3 * BLN }
-    };
+    /* Batas waktu (shelf life) sekarang dihitung di server dari tabel shelf_lives (cek-proses.php). */
 
     var NAMA_JENIS = {
         karbohidrat: 'Karbohidrat', daging_merah: 'Daging merah', 
@@ -111,7 +88,7 @@
         sayur: 'Sayuran', buah: 'Buah', 
         kedelai: 'Olahan kedelai', kuah: 'Berkuah', 
         kaleng_kemasan: 'Kaleng & kemasan', roti: 'Roti & kue', 
-        bumbu: 'Bumbu', saus: 'Saus', 
+        bumbu: 'Bumbu', saus: 'Saus', camilan: 'Camilan', 
         frozen_food: 'Frozen food', minuman: 'Minuman'
     };
     var NAMA_TEMPAT = { ruang: 'Suhu ruang', kulkas: 'Kulkas', freezer: 'Freezer' };
@@ -197,18 +174,21 @@
     }
 
     function hitung(data) {
-        var beli = new Date(data.waktuBeli);
-        var umurJam = Math.max(0, (Date.now() - beli.getTime()) / 36e5);   // sekarang dikurangi waktu mulai disimpan
-        var batas = (BATAS[data.jenis] || {})[data.tempat];
-
-        // tidak disarankan disimpan di tempat itu
-        if (batas === null) return { umurJam: umurJam, status: 'hati', tanggal: beli, tidakDisarankan: true };
-        if (batas === undefined) batas = 24;   // cadangan kalau jenis tidak dikenal
-
-        var rasio = umurJam / batas;
-        var s = rasio < AMBANG_HATI ? 'layak' : (rasio < 1 ? 'hati' : 'tidak');
-        return { umurJam: umurJam, status: s, tanggal: beli, tidakDisarankan: false };
+        // hasil sudah dihitung server (data.server) dari tabel shelf_lives
+        return { umurJam: data.server.jam_berlalu, status: data.server.hasil, tanggal: new Date(data.waktuBeli), tidakDisarankan: false };
     }
+
+    function tampilError(form, pesan) {
+        var el = $('.alert-server', form);
+        if (!el) {
+            el = document.createElement('div');
+            el.className = 'alert alert-danger alert-server';
+            el.setAttribute('role', 'alert');
+            form.insertBefore(el, form.firstChild);
+        }
+        el.textContent = pesan;
+    }
+    function bersihError(form) { var el = $('.alert-server', form); if (el) el.remove(); }
 
     function penjelasan(data, h) {
         var nama = data.nama, tempat = NAMA_TEMPAT[data.tempat].toLowerCase();
@@ -322,16 +302,8 @@
             sibuk = true;
             if (tombol) { tombol.disabled = true; tombol.innerHTML = '<i class="bi bi-printer"></i> Mencetak struk...'; }
 
-            // simpan ke riwayat (hanya berhasil kalau user sudah login; gagal simpan tidak menghalangi struk)
-            fetch('simpan-cek.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    nama: data.nama, jenis: data.jenis, tempat: data.tempat,
-                    waktuBeli: data.waktuBeli, hasil: hitung(data).status
-                })
-            }).catch(function () { /* abaikan */ });
-
+            bersihError(form);
+            function cetakStruk() {
             tutup(function () {
                 wrap.classList.add('mencetak');
                 // di layar kecil, bawa printer ke tampilan
@@ -355,19 +327,83 @@
                     });
                 }, kurangiGerak ? 0 : 1100);
             });
+            }
+
+            fetch('cek-proses.php', { method: 'POST', body: new FormData(form) })
+                .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.error) throw new Error(j.error || 'Gagal memeriksa makanan.'); return j; }); })
+                .then(function (j) { data.server = j; cetakStruk(); })
+                .catch(function (err) {
+                    tampilError(form, err.message === 'Failed to fetch' ? 'Tidak bisa terhubung ke server.' : err.message);
+                    if (tombol) { tombol.disabled = false; tombol.innerHTML = labelTombol; }
+                    sibuk = false;
+                });
+        });
+    });
+
+    /*4b. PEMBAYARAN -> RESI (simpan ke database lewat payment-proses.php)*/
+    $$('form[data-bayar]').forEach(function (form) {
+        var wrap = $(form.getAttribute('data-target'));
+        if (!wrap) return;
+        var jendela = $('.struk-jendela', wrap);
+        var tombol = $('button[type="submit"]', form);
+        var labelTombol = tombol ? tombol.innerHTML : '';
+        var sibuk = false;
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (sibuk) return;
+            if (!form.checkValidity()) {
+                form.classList.remove('goyang'); void form.offsetWidth; form.classList.add('goyang');
+                form.reportValidity();
+                return;
+            }
+            sibuk = true; bersihError(form);
+            if (tombol) { tombol.disabled = true; tombol.innerHTML = '<i class="bi bi-printer"></i> Memproses...'; }
+            var metodeEl = $('input[name="metode"]:checked', form);
+            var metodeNama = metodeEl ? metodeEl.getAttribute('data-nama') : '';
+
+            fetch('payment-proses.php', { method: 'POST', body: new FormData(form) })
+                .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.error) throw new Error(j.error || 'Pembayaran gagal.'); return j; }); })
+                .then(function (j) {
+                    wrap.classList.add('mencetak');
+                    setTimeout(function () {
+                        var i = 0;
+                        function baris(k, v) {
+                            return '<div class="baris ketik" style="--i:' + (i++) + '"><span>' + k + '</span><i class="titik"></i><span class="nilai">' + v + '</span></div>';
+                        }
+                        jendela.innerHTML = '<article class="struk" data-status="layak">' +
+                            '<span class="cap s-layak">Lunas</span>' +
+                            '<h3 class="struk-judul ketik" style="--i:0">Pembayaran berhasil!</h3>' +
+                            '<hr class="garis-putus">' +
+                            baris('No. resi', esc(j.no_resi)) +
+                            baris('Paket', esc(j.paket)) +
+                            baris('Metode', esc(metodeNama)) +
+                            baris('Aktif sampai', esc(j.berakhir)) +
+                            '<hr class="garis-putus">' +
+                            '<div class="baris total ketik" style="--i:' + (i++) + '"><span>Total</span><i class="titik"></i><strong class="nilai">' + esc(j.jumlah) + '</strong></div>' +
+                            '<hr class="garis-putus">' +
+                            '<div class="barcode" aria-hidden="true"></div>' +
+                            '<p class="struk-logo">FoodDetector</p>' +
+                            '<div class="struk-tutup"><a class="btn btn-sm" href="dashboard.php"><i class="bi bi-arrow-right-circle"></i> Buka dashboard premium</a></div>' +
+                            '</article>';
+                        jendela.hidden = false;
+                        void wrap.offsetWidth;
+                        wrap.classList.add('tampil');
+                        wrap.classList.remove('mencetak');
+                        if (tombol) { tombol.innerHTML = 'Pembayaran selesai'; }   // tetap nonaktif supaya tidak bayar dobel
+                    }, kurangiGerak ? 0 : 1100);
+                })
+                .catch(function (err) {
+                    tampilError(form, err.message === 'Failed to fetch' ? 'Tidak bisa terhubung ke server.' : err.message);
+                    if (tombol) { tombol.disabled = false; tombol.innerHTML = labelTombol; }
+                    sibuk = false;
+                });
         });
     });
 
     /*5a. CHAT FAQ (dashboard premium)*/
     var formChat = $('#form-chat');
     if (formChat) {
-        var JAWABAN = {
-            'cek-tes': 'Lihat, cium, dan raba. Tanda basi: bau asam atau menyengat, lendir, berbuih, berubah warna, atau tumbuh jamur. Kalau ragu, jangan dimakan.',
-            'durasi': 'Umumnya maksimal 2 jam untuk makanan matang di suhu ruang, dan 1 jam kalau cuaca sangat panas. Santan dan olahan susu lebih cepat rusak.',
-            'asam': 'Sebaiknya tidak. Bau asam tanda bakteri sudah berkembang, dan memanaskan tidak selalu menghilangkan racun yang sudah terbentuk.',
-            'simpan': 'Dinginkan cepat, simpan di wadah tertutup, beri tanggal, dan panaskan ulang sampai benar-benar panas. Panaskan ulang hanya sekali.',
-            'akurat': 'Tidak 100%. Hasil adalah perkiraan berdasarkan jenis, tanggal beli, dan tempat simpan. Penilaian akhir tetap dengan mata dan hidungmu.'
-        };
         var pilih = $('#pilih-pertanyaan'), kirim = $('#kirim-chat'), isi = $('#isi-chat');
         pilih.addEventListener('change', function () { kirim.disabled = !pilih.value; });
         formChat.addEventListener('submit', function (e) {
@@ -378,9 +414,15 @@
             var u = document.createElement('div'); u.className = 'pesan pesan-user'; u.textContent = tanya; isi.appendChild(u);
             var t = document.createElement('div'); t.className = 'pesan pesan-dokter mengetik'; t.innerHTML = '<i></i><i></i><i></i>'; isi.appendChild(t);
             isi.scrollTop = isi.scrollHeight;
+            var janji = fetch('chat-faq.php?id=' + encodeURIComponent(kunci))
+                .then(function (r) { return r.json(); })
+                .then(function (j) { return j.jawaban || j.error || 'Maaf, belum ada jawaban.'; })
+                .catch(function () { return 'Maaf, tidak bisa terhubung ke server.'; });
             setTimeout(function () {
-                t.className = 'pesan pesan-dokter'; t.textContent = JAWABAN[kunci] || 'Maaf, belum ada jawaban.';
-                isi.scrollTop = isi.scrollHeight;
+                janji.then(function (teks) {
+                    t.className = 'pesan pesan-dokter'; t.textContent = teks;
+                    isi.scrollTop = isi.scrollHeight;
+                });
             }, kurangiGerak ? 0 : 1100);
         });
     }

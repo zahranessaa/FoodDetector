@@ -1,9 +1,27 @@
 <?php
+require 'includes/db.php';
+if (user_id()) { header('Location: ' . (premium_sampai($pdo, user_id()) ? 'dashboard-premium.php' : 'dashboard-gratis.php')); exit; }
+
+$error = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $email = strtolower(trim($_POST['email'] ?? ''));
+    $pass  = $_POST['password'] ?? '';
+    $st = $pdo->prepare("SELECT user_id, nama, password_hash FROM users WHERE email = ?");
+    $st->execute([$email]);
+    $u = $st->fetch();
+    if ($u && password_verify($pass, $u['password_hash'])) {
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = (int)$u['user_id'];
+        $_SESSION['nama']    = $u['nama'];
+        header('Location: ' . (premium_sampai($pdo, (int)$u['user_id']) ? 'dashboard-premium.php' : 'dashboard-gratis.php'));
+        exit;
+    }
+    $error = 'Email atau kata sandi salah.';
+}
+
 $judul = 'Masuk';
 $aktif = '';
 include 'includes/header.php';
-
-$error = $error ?? null;
 ?>
 
 <main class="container py-5" style="max-width: 480px">
@@ -14,12 +32,12 @@ $error = $error ?? null;
 
   <form method="post" action="login.php" class="cmb-card p-4" novalidate data-reveal="miring">
     <?php if ($error): ?>
-      <div class="alert alert-danger" role="alert"><?= htmlspecialchars($error) ?></div>
+      <div class="alert alert-danger" role="alert"><?= e($error) ?></div>
     <?php endif; ?>
 
     <div class="mb-3">
       <label for="email" class="form-label">Email</label>
-      <input id="email" name="email" type="email" class="form-control" placeholder="nama@email.com" autocomplete="email" required>
+      <input id="email" name="email" type="email" class="form-control" placeholder="nama@email.com" autocomplete="email" value="<?= e($_POST['email'] ?? '') ?>" required>
     </div>
     <div class="mb-4">
       <label for="password" class="form-label">Kata sandi</label>
