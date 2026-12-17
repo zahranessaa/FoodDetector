@@ -1,18 +1,27 @@
 <?php
 require 'includes/db.php';
-if (user_id()) { header('Location: ' . (premium_sampai($pdo, user_id()) ? 'dashboard-premium.php' : 'dashboard-gratis.php')); exit; }
+
+if (user_id()) {
+    if (($_SESSION['role'] ?? '') === 'dokter') { header('Location: dokter.php'); exit; }
+    header('Location: ' . (premium_sampai($pdo, user_id()) ? 'dashboard-premium.php' : 'dashboard-gratis.php'));
+    exit;
+}
 
 $error = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = strtolower(trim($_POST['email'] ?? ''));
     $pass  = $_POST['password'] ?? '';
-    $st = $pdo->prepare("SELECT user_id, nama, password_hash FROM users WHERE email = ?");
+    $st = $pdo->prepare("SELECT user_id, nama, password_hash, role FROM users WHERE email = ?");
     $st->execute([$email]);
     $u = $st->fetch();
     if ($u && password_verify($pass, $u['password_hash'])) {
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int)$u['user_id'];
         $_SESSION['nama']    = $u['nama'];
+        $_SESSION['role']    = $u['role'];
+
+        if ($u['role'] === 'dokter') { header('Location: dokter.php'); exit; }
+
         header('Location: ' . (premium_sampai($pdo, (int)$u['user_id']) ? 'dashboard-premium.php' : 'dashboard-gratis.php'));
         exit;
     }
