@@ -72,5 +72,5 @@ try {
 } catch (Exception $e) {
     $pdo->prepare("UPDATE payments SET status = 'gagal' WHERE order_id = ?")->execute([$orderId]);
     $pdo->prepare("UPDATE subscriptions SET status = 'batal' WHERE subscription_id = ?")->execute([$subId]);
-    json_out(['error' => 'Gagal membuat transaksi. Cek server key dan izin kunci di dashboard Midtrans.'], 500);
+    json_out(['error' => 'Midtrans: ' . $e->getMessage()], 500);
 }

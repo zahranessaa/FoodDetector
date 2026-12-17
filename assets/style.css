@@ -713,6 +713,7 @@ legend.form-label {
     text-align: center;
     margin-bottom: 3rem;
     font-size: clamp(2rem, 5vw, 3.6rem);
+
 }
 
 /*langkah dashboard*/
@@ -1419,4 +1420,323 @@ Tambah data-reveal-sekali kalau mau muncul sekali saja.*/
     .pita-isi {
         transform: none;
     }
+}
+
+/* bagian dokter*/
+.wa {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    height: clamp(480px, 72vh, 720px);
+    background: var(--krem);
+    color: var(--tinta);
+    border: 3px solid var(--tinta);
+    border-radius: 28px;
+    box-shadow: 6px 7px 0 var(--hutan-tua);
+    overflow: hidden;
+}
+
+.wa-kontak {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 3px solid var(--tinta);
+}
+
+.wa-kontak-atas {
+    padding: .9rem 1rem;
+    background: var(--hutan-tua);
+    color: var(--krem);
+    border-bottom: 3px solid var(--tinta);
+}
+
+.wa-kontak-atas h2 {
+    color: var(--krem);
+    margin-bottom: .6rem;
+}
+
+.wa-daftar {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    background: var(--krem-tua);
+}
+
+.wa-item {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .7rem 1rem;
+    border-bottom: 2px solid rgba(23, 58, 43, .18);
+    color: var(--tinta) !important;
+    text-decoration: none !important;
+    transition: background .2s;
+}
+
+.wa-item[hidden] {
+    display: none;
+}
+
+.wa-item:hover {
+    background: rgba(247, 217, 72, .4);
+}
+
+.wa-item.aktif {
+    background: var(--matahari);
+}
+
+.wa-avatar {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--daun);
+    color: var(--tinta);
+    border: 2.5px solid var(--tinta);
+    font-weight: 800;
+    font-size: 1.05rem;
+}
+
+.wa-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+}
+
+.wa-baris {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-width: 0;
+}
+
+.wa-nama {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wa-waktu {
+    flex: none;
+    opacity: .65;
+    font-size: .72rem;
+}
+
+.wa-cuplikan {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .85rem;
+    opacity: .8;
+}
+
+.wa-badge {
+    flex: none;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 .35rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    border: 2px solid var(--tinta);
+    background: var(--koral);
+    color: var(--krem);
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.wa-chat {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.wa-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.wa-panel[hidden],
+.wa-kosong[hidden] {
+    display: none !important;
+}
+
+.wa-kosong {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    padding: 2rem;
+    text-align: center;
+}
+
+.wa-kosong i {
+    font-size: 3rem;
+    color: var(--hutan-tua);
+}
+
+.wa-kembali {
+    display: none;
+    width: 36px;
+    height: 36px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--krem) !important;
+    text-decoration: none !important;
+    font-size: 1.2rem;
+}
+
+.wa .chat-isi {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+}
+
+.wa .chat-header .wa-avatar {
+    width: 40px;
+    height: 40px;
+}
+
+.chat-isi.memuat {
+    scroll-behavior: auto;
+}
+
+.chat-isi.memuat .pesan {
+    animation: none;
+}
+
+/* Gelembung chat (dipakai juga di dashboard premium) */
+.pesan span {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.pesan-waktu {
+    display: block;
+    margin-top: .15rem;
+    font-size: .7rem;
+    opacity: .6;
+    text-align: right;
+}
+
+.wa-hari {
+    align-self: center;
+    padding: .15rem .8rem;
+    border: 2px solid var(--tinta);
+    border-radius: 999px;
+    background: var(--krem-tua);
+    font-size: .72rem;
+    font-weight: 600;
+}
+
+.wa-toast {
+    align-self: center;
+    max-width: 90%;
+    padding: .3rem .8rem;
+    border: 2px solid var(--tinta);
+    border-radius: 999px;
+    background: var(--koral);
+    color: var(--krem);
+    font-size: .8rem;
+    text-align: center;
+}
+
+.wa-ketik {
+    resize: none;
+    min-height: 48px;
+    max-height: 120px;
+    min-width: 0;
+}
+
+.wa .chat-input-pilih {
+    align-items: flex-end;
+}
+
+@media (max-width: 767.98px) {
+    .wa {
+        grid-template-columns: 1fr;
+        height: 78vh;
+    }
+
+    .wa.ada-chat .wa-kontak {
+        display: none;
+    }
+
+    .wa:not(.ada-chat) .wa-chat {
+        display: none;
+    }
+
+    .wa-kembali {
+        display: grid;
+    }
+}
+
+.chat-isi.memuat {
+    scroll-behavior: auto;
+}
+
+.chat-isi.memuat .pesan {
+    animation: none;
+}
+
+.pesan span {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.pesan-waktu {
+    display: block;
+    margin-top: .15rem;
+    font-size: .7rem;
+    opacity: .6;
+    text-align: right;
+}
+
+.wa-hari {
+    align-self: center;
+    padding: .15rem .8rem;
+    border: 2px solid var(--tinta);
+    border-radius: 999px;
+    background: var(--krem-tua);
+    font-size: .72rem;
+    font-weight: 600;
+}
+
+.wa-toast {
+    align-self: center;
+    max-width: 90%;
+    padding: .3rem .8rem;
+    border: 2px solid var(--tinta);
+    border-radius: 999px;
+    background: var(--koral);
+    color: var(--krem);
+    font-size: .8rem;
+    text-align: center;
+}
+
+.wa-ketik {
+    resize: none;
+    min-height: 48px;
+    max-height: 120px;
+    min-width: 0;
+}
+
+#chat .chat-input-pilih {
+    align-items: flex-end;
+}
+
+.judul-kuning {
+    color: var(--matahari) !important;
 }

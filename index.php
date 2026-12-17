@@ -4,16 +4,16 @@ $aktif = '';
 include 'includes/header.php';
 ?>
 
-<!--SLICE 1 (gambar dalam frame) -->
+<!--gambar -->
 <section class="slice-awal">
   <div class="container">
     <figure class="frame-slice" data-reveal="pop">
-      <img src="Slice 1.png">
+      <img src="assets/image/gambar.webp">
     </figure>
   </div>
 </section>
 
-<!-- HERO: "Masih layak dimakan?"-->
+<!--"Masih layak dimakan?"-->
 <header class="hero-kanvas">
 
   <h1 class="judul-raksasa" data-pecah>Masihkah layak untuk dimakan?</h1>
@@ -22,7 +22,7 @@ include 'includes/header.php';
   <a href="cekform.php" class="btn btn-primary btn-lg px-5">Cek sekarang</a>
 </header>
 
-<!--PITA BERJALAN (bergeser mengikuti scroll) -->
+<!--pita -->
 <div class="pita" aria-hidden="true">
   <div class="pita-isi">
     <span>lihat dulu</span><span>cek dulu</span><span>baru makan</span>
@@ -30,10 +30,10 @@ include 'includes/header.php';
   </div>
 </div>
 
-<!--CARA KERJA-->
+<!--cara kerja-->
 <section class="bagian">
   <div class="container">
-    <h2 class="bagian-judul" data-reveal="pop">Cara kerjanya</h2>
+  <h2 class="bagian-judul judul-kuning" data-reveal="pop">Cara kerjanya</h2>
     <div class="row g-5">
       <div class="col-md-4">
         <div class="cmb-card langkah" data-reveal="miring" style="--d:0; --rot-awal:-10deg">
@@ -60,7 +60,7 @@ include 'includes/header.php';
   </div>
 </section>
 
-<!-- AJAKAN PREMIUM -->
+<!-- yuk premium -->
 <section class="bagian bagian-premium">
   <div class="container">
     <div class="cmb-card text-center">

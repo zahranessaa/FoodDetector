@@ -2,37 +2,19 @@
 require 'includes/db.php';
 wajib_login();
 
-// Hanya akun dokter yang boleh masuk
 $st = $pdo->prepare("SELECT role FROM users WHERE user_id = ?");
 $st->execute([user_id()]);
 if ($st->fetchColumn() !== 'dokter') { header('Location: index.php'); exit; }
 
-if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
-$id = (int)($_GET['id'] ?? 0);
+require 'includes/chat-dokter.php';
 
-// Simpan jawaban
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) exit('Permintaan tidak valid.');
-    $isi = trim($_POST['isi'] ?? '');
-    $cek = $pdo->prepare("SELECT 1 FROM chat_sessions WHERE session_id = ? AND status <> 'selesai'");
-    $cek->execute([$id]);
-    if ($isi !== '' && $cek->fetchColumn()) {
-        $pdo->prepare("INSERT INTO chat_messages (session_id, peran, isi) VALUES (?, 'dokter', ?)")
-            ->execute([$id, $isi]);
-        $pdo->prepare("UPDATE chat_sessions SET status = 'dijawab' WHERE session_id = ?")
-            ->execute([$id]);
-    }
-    header("Location: dokter.php?id=$id");
-    exit;
-}
-
-$daftar = $pdo->query("SELECT s.session_id, s.judul, s.status, u.nama
-                       FROM chat_sessions s JOIN users u ON u.user_id = s.user_id
-                       ORDER BY s.status = 'menunggu' DESC, s.created_at DESC")->fetchAll();
-
-$st = $pdo->prepare("SELECT peran, isi, created_at FROM chat_messages WHERE session_id = ? ORDER BY message_id");
-$st->execute([$id]);
-$pesan = $st->fetchAll();
+/* ============================================================
+   TAMPILAN HALAMAN
+   ============================================================ */
+$pasienId   = (int)($_GET['pasien'] ?? 0);
+$pasienNama = wa_boleh($pdo, $pasienId) ? wa_nama($pdo, $pasienId) : '';
+if ($pasienNama === '') $pasienId = 0;
+$kontak = wa_kontak($pdo);
 
 $judul = 'Dokter';
 $aktif = '';
@@ -40,38 +22,54 @@ include 'includes/header.php';
 ?>
 
 <main class="container py-5">
-  <div class="alert alert-warning">Simulasi proyek kuliah. Penjawab bukan dokter sungguhan.</div>
-  <div class="row g-4">
-    <div class="col-md-4">
-      <div class="cmb-card p-3">
-        <h2 class="h5">Pertanyaan masuk</h2>
-        <?php if (!$daftar): ?><p class="mb-0">Belum ada pertanyaan.</p><?php endif; ?>
-        <?php foreach ($daftar as $s): ?>
-          <a class="d-block py-2 border-bottom" href="dokter.php?id=<?= (int)$s['session_id'] ?>">
-            <strong><?= e($s['judul']) ?></strong><br>
-            <small><?= e($s['nama']) ?> · <?= e($s['status']) ?></small>
-          </a>
-        <?php endforeach; ?>
+  <div class="alert alert-warning">Silakan jawab apa yang ditanyakan dari para pelanggan terhormat.</div>
+
+  <div id="wa" class="wa<?= $pasienId ? ' ada-chat' : '' ?>" data-csrf="<?= e($_SESSION['csrf']) ?>" data-pasien="<?= $pasienId ?>" data-nama="<?= e($pasienNama) ?>">
+
+    <!-- KIRI: kontak pelanggan -->
+    <aside class="wa-kontak" aria-label="Kontak pelanggan">
+      <div class="wa-kontak-atas">
+        <h2 class="h5"><i class="bi bi-people-fill"></i> Pelanggan premium</h2>
+        <label for="wa-cari" class="visually-hidden">Cari pelanggan</label>
+        <input id="wa-cari" type="search" class="form-control form-control-sm" placeholder="Cari pelanggan..." autocomplete="off">
       </div>
-    </div>
-    <div class="col-md-8">
-      <div class="cmb-card p-4">
-        <?php if (!$pesan): ?>
-          <p class="mb-0">Pilih pertanyaan di sebelah kiri.</p>
-        <?php else: ?>
-          <?php foreach ($pesan as $p): ?>
-            <p><strong><?= $p['peran'] === 'dokter' ? 'Dokter' : 'User' ?>:</strong><br>
-               <?= nl2br(e($p['isi'])) ?></p>
-          <?php endforeach; ?>
-          <form method="post" action="dokter.php?id=<?= $id ?>">
-            <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
-            <textarea name="isi" class="form-control mb-3" rows="4" placeholder="Tulis jawaban" required></textarea>
-            <button class="btn btn-primary">Kirim jawaban</button>
+      <div id="wa-daftar" class="wa-daftar"><?= wa_html_kontak($kontak, $pasienId) ?></div>
+    </aside>
+
+    <!-- KANAN: isi chat dengan satu pelanggan -->
+    <section class="wa-chat" aria-label="Isi chat">
+      <div id="wa-kosong" class="wa-kosong"<?= $pasienId ? ' hidden' : '' ?>>
+        <i class="bi bi-chat-dots" aria-hidden="true"></i>
+        <p class="fw-bold mb-0">Pilih pelanggan di sebelah kiri</p>
+        <p class="mb-0">Percakapan akan tampil di sini.</p>
+      </div>
+
+      <div id="wa-panel" class="wa-panel"<?= $pasienId ? '' : ' hidden' ?>>
+        <header class="chat-header">
+          <a href="dokter.php" id="wa-kembali" class="wa-kembali" aria-label="Kembali ke daftar pelanggan"><i class="bi bi-arrow-left"></i></a>
+          <span id="wa-avatar-aktif" class="wa-avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($pasienNama, 0, 1))) ?></span>
+          <div class="flex-grow-1" style="min-width:0">
+            <p id="wa-nama-aktif" class="mb-0 fw-bold text-truncate"><?= e($pasienNama) ?></p>
+            <small id="wa-status-aktif" class="opacity-75"></small>
+          </div>
+        </header>
+
+        <div id="isi-chat" class="chat-isi memuat" aria-live="polite"></div>
+
+        <div class="chat-input-kunci">
+          <form id="form-chat-dokter" class="chat-input-pilih" autocomplete="off">
+            <label for="teks-chat" class="visually-hidden">Tulis balasan untuk pelanggan</label>
+            <textarea id="teks-chat" class="form-control wa-ketik" rows="1" maxlength="1000" placeholder="Tulis balasan..." required></textarea>
+            <button type="submit" id="kirim-chat-dokter" class="tombol-kirim" aria-label="Kirim balasan" disabled>
+              <i class="bi bi-send-fill"></i>
+            </button>
           </form>
-        <?php endif; ?>
+        </div>
       </div>
-    </div>
+    </section>
   </div>
 </main>
+
+<script src="assets/chat-dokter.js?v=<?= filemtime(__DIR__ . '/assets/chat-dokter.js') ?>"></script>
 
 <?php include 'includes/footer.php'; ?>

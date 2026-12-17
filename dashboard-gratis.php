@@ -37,7 +37,7 @@ include 'includes/header.php';
     <a href="ensiklopedia.php" class="fw-bold text-decoration-none">Lihat semua di Ensiklopedia <i class="bi bi-arrow-right"></i></a>
   </div>
 
-  <h2 class="h3 mb-4 text-center" data-reveal="pop">Fitur premium</h2>
+  <h2 class="h3 mb-4 text-center judul-kuning" data-reveal="pop">Fitur premium</h2>
   <div class="row g-4 mb-5 justify-content-center">
     <div class="col-md-6" data-reveal="miring" style="--rot-awal:-6deg">
       <div class="fitur-terkunci p-4 h-100 text-center">

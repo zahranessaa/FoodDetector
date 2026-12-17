@@ -5,7 +5,8 @@ $sampai = premium_sampai($pdo, user_id());
 if (!$sampai) { header('Location: dashboard-gratis.php'); exit; }
 
 $riwayat = ambil_riwayat($pdo, user_id(), 5);
-$faqList = $pdo->query("SELECT faq_id, pertanyaan FROM faq ORDER BY faq_id")->fetchAll();
+
+require 'includes/chat-pasien.php';
 
 $judul = 'Dashboard';
 $aktif = '';
@@ -66,7 +67,7 @@ $hariIni = date('Y-m-d');
 
   <div class="col-lg-6" data-reveal="kanan" style="--d:1">
     <section id="chat" aria-label="Dokter pribadi">
-      <h2 class="h5 mb-3"><i class="bi bi-chat-dots"></i> FAQ Chatbox</h2>
+      <h2 class="h5 mb-3"><i class="bi bi-chat-dots"></i> Chat Dokter Pribadi</h2>
       <div class="chat-ponsel">
 
     
@@ -74,27 +75,23 @@ $hariIni = date('Y-m-d');
         <span class="avatar-dokter" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
         <div class="flex-grow-1">
           <p class="mb-0 fw-bold">Dokter pribadi</p>
+          <small id="status-chat" class="opacity-75"></small>
         </div>
       </header>
 
-      <div id="isi-chat" class="chat-isi" aria-live="polite">
+      <div id="isi-chat" class="chat-isi memuat" aria-live="polite">
         <div class="pesan pesan-dokter">
-          Halo! Silahkan pilih pertanyaan di bawah ini, nanti saya jawab di sini.
+          Halo! Tulis keluhan atau pertanyaanmu di bawah, dokter pribadi akan membalas langsung di sini.
         </div>
       </div>
 
         <div class="chat-input-kunci">
-        <form id="form-chat" class="chat-input-pilih">
-        <label for="pilih-pertanyaan" class="visually-hidden">Pilih pertanyaan untuk dokter</label>
-        <select id="pilih-pertanyaan" class="form-select" required>
-            <option value="" selected disabled>Pilih pertanyaan...</option>
-            <?php foreach ($faqList as $f): ?>
-            <option value="<?= (int)$f['faq_id'] ?>"><?= e($f['pertanyaan']) ?></option>
-            <?php endforeach; ?>
-            </select>
-        <button type="submit" id="kirim-chat" class="tombol-kirim" aria-label="Kirim pertanyaan" disabled>
+        <form id="form-chat-dokter" class="chat-input-pilih" autocomplete="off" data-csrf="<?= e($_SESSION['csrf']) ?>">
+          <label for="teks-chat" class="visually-hidden">Tulis pesan untuk dokter</label>
+          <textarea id="teks-chat" class="form-control wa-ketik" rows="1" maxlength="1000" placeholder="Tulis pesan..." required></textarea>
+          <button type="submit" id="kirim-chat-dokter" class="tombol-kirim" aria-label="Kirim pesan" disabled>
             <i class="bi bi-send-fill"></i>
-        </button>
+          </button>
         </form>
     </div>
       </div>
@@ -103,5 +100,7 @@ $hariIni = date('Y-m-d');
   </div>
 </div>
 </main>
+
+<script src="assets/chat-pasien.js?v=<?= filemtime(__DIR__ . '/assets/chat-pasien.js') ?>"></script>
 
 <?php include 'includes/footer.php'; ?>
