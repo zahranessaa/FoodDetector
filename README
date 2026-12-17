@@ -1,0 +1,19 @@
+DESKKRIPSI PROJECT=======
+  Website ini adalah platform berbasis web yang berfungsi untuk membantu pengguna mengetahui apakah makanan yang mereka miliki masih layak dikonsumsi atau sudah tidak layak (basi). Banyak orang hanya mengandalkan tanggal kedaluwarsa atau menebak dari bau dan tampilan makanan, padahal kelayakan makanan dipengaruhi banyak faktor, seperti jenis makanan, cara dan tempat penyimpanan, serta kondisi fisiknya. Website ini hadir untuk memberikan penilaian yang lebih terstruktur dan mudah dipahami.
+
+CARA KERJA SISTEM========
+  Pengguna mengisi form yang meminta beberapa informasi, yaitu:
+1. nama dan jenis makanan (misalnya daging, sayuran, olahan susu, makanan matang, atau makanan kemasan),
+2. tanggal beli atau tanggal makanan dibuat beserta jam nya,
+3. tempat penyimpanan (suhu ruang, kulkas, atau freezer),
+  Data tersebut dibandingkan dengan basis data masa simpan makanan, lalu sistem menampilkan hasil berupa status kelayakan, alasan penilaian, estimasi sisa masa simpan, dan saran tindakan (misalnya "segera dikonsumsi" atau "sebaiknya dibuang").
+
+TUJUAN PROJECT==========
+  Website ini diharapkan membantu pengguna terhindar dari keracunan makanan akibat mengonsumsi makanan yang sudah tidak layak, sekaligus mengurangi pemborosan makanan karena pengguna tidak membuang makanan yang sebenarnya masih aman. Hasil pengecekan bersifat estimasi dan bukan pengganti pemeriksaan medis.
+
+
+
+
+
+Sekian,
+Kelompok 5.
