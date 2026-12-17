@@ -5,7 +5,7 @@
     var $ = function (s, r) { return (r || document).querySelector(s); };
     var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-    /*1. SCROLL (bar progres, navbar pintar, parallax, pita berjalan) */
+    
     var navbar = $('#navbar');
     var bar = $('#bar-scroll');
     var parallax = $$('[data-parallax]');
@@ -38,7 +38,7 @@
     }, { passive: true });
     saatScroll();
 
-    /*2. REVEAL (elemen [data-reveal] muncul/hilang saat di-scroll)*/
+
     var reveal = $$('[data-reveal]');
     if ('IntersectionObserver' in window && reveal.length) {
         var io = new IntersectionObserver(function (entries) {
@@ -56,11 +56,10 @@
         reveal.forEach(function (el) { el.classList.add('tampil'); });
     }
 
-    /*3. HERO (judul muncul huruf per huruf)*/
+
     $$('[data-pecah]').forEach(function (el) {
         var teks = el.textContent.trim();
-        var label = teks;
-        el.setAttribute('aria-label', label);
+        el.setAttribute('aria-label', teks);
         el.textContent = '';
         var i = 0;
         teks.split(' ').forEach(function (kata, k, arr) {
@@ -77,18 +76,15 @@
         });
     });
 
-    /*4. CEK FORM → STRUK (hasil hanya muncul setelah tombol diklik (struk)) */
-
-    /* Batas waktu (shelf life) sekarang dihitung di server dari tabel shelf_lives (cek-proses.php). */
 
     var NAMA_JENIS = {
-        karbohidrat: 'Karbohidrat', daging_merah: 'Daging merah', 
+        karbohidrat: 'Karbohidrat', daging_merah: 'Daging merah',
         unggas: 'Unggas', seafood: 'Ikan & seafood',
-        telur: 'Telur', susu: 'Susu & olahan', 
-        sayur: 'Sayuran', buah: 'Buah', 
-        kedelai: 'Olahan kedelai', kuah: 'Berkuah', 
-        kaleng_kemasan: 'Kaleng & kemasan', roti: 'Roti & kue', 
-        bumbu: 'Bumbu', saus: 'Saus', camilan: 'Camilan', 
+        telur: 'Telur', susu: 'Susu & olahan',
+        sayur: 'Sayuran', buah: 'Buah',
+        kedelai: 'Olahan kedelai', kuah: 'Berkuah',
+        kaleng_kemasan: 'Kaleng & kemasan', roti: 'Roti & kue',
+        bumbu: 'Bumbu', saus: 'Saus', camilan: 'Camilan',
         frozen_food: 'Frozen food', minuman: 'Minuman'
     };
     var NAMA_TEMPAT = { ruang: 'Suhu ruang', kulkas: 'Kulkas', freezer: 'Freezer' };
@@ -156,7 +152,7 @@
             kulkas: [DIAM10, P74, TUNGGU],
             freezer: [KULKAS_PELAN, P74, TUNGGU]
         }
-        // susu, buah, bumbu, kuah, roti, saus, minuman: belum ada di dokumen,
+        // susu, buah, bumbu, kuah, roti, saus, minuman, camilan: belum ada di dokumen,
         // otomatis memakai langkah umum (langkahUmum). Tambahkan nanti dengan format yang sama.
     };
 
@@ -175,7 +171,7 @@
 
     function hitung(data) {
         // hasil sudah dihitung server (data.server) dari tabel shelf_lives
-        return { umurJam: data.server.jam_berlalu, status: data.server.hasil, tanggal: new Date(data.waktuBeli), tidakDisarankan: false };
+        return { umurJam: data.server.jam_berlalu, status: data.server.hasil, tanggal: new Date(data.waktuBeli) };
     }
 
     function tampilError(form, pesan) {
@@ -188,12 +184,15 @@
         }
         el.textContent = pesan;
     }
-    function bersihError(form) { var el = $('.alert-server', form); if (el) el.remove(); }
+
+    function bersihError(form) {
+        var el = $('.alert-server', form);
+        if (el) el.remove();
+    }
 
     function penjelasan(data, h) {
         var nama = data.nama, tempat = NAMA_TEMPAT[data.tempat].toLowerCase();
         var umur = h.umurJam < 1 ? 'baru saja disimpan' : 'sudah disimpan ' + formatUmur(h.umurJam);
-        if (h.tidakDisarankan) return nama + ' kurang disarankan disimpan di ' + tempat + '. Periksa kondisinya dengan teliti sebelum dikonsumsi.';
         if (h.status === 'layak') return nama + ' yang disimpan di ' + tempat + ' (' + umur + ') masih dapat dikonsumsi dan masih dapat disimpan jika belum ingin dikonsumsi.';
         if (h.status === 'hati') return nama + ' yang disimpan di ' + tempat + ' (' + umur + ') sudah memasuki waktu makanan mulai berubah. Periksa kondisi makanan dengan teliti, jika ada perubahan yang tidak enak disarankan untuk tidak dipanaskan dan tidak dikonsumsi.';
         return nama + ' yang disimpan di ' + tempat + ' (' + umur + ') sudah tidak layak dimakan karena sudah melewati batas waktu tahan makanan. Sebaiknya segera dibuang agar bau tidak menyebar dan membuat makanan lain ikut basi.';
@@ -211,9 +210,7 @@
         if (!g) return langkahUmum(h);   // jenis yang belum ada di dokumen
 
         var daftar;
-        if (h.tidakDisarankan) {
-            daftar = ['{nama} kurang disarankan disimpan di ' + NAMA_TEMPAT[data.tempat].toLowerCase() + '. Pindahkan ke tempat simpan yang lebih sesuai (suhu ruang atau kulkas) dan habiskan secepatnya.'];
-        } else if (h.status === 'tidak') {
+        if (h.status === 'tidak') {
             daftar = [
                 'Bungkus {nama} yang sudah tidak layak dimakan dengan plastik atau kertas.',
                 'Buang dengan rapi agar mempermudah penyortiran sampah.'
@@ -286,24 +283,7 @@
             }, kurangiGerak ? 0 : 650);
         }
 
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
-            if (sibuk) return;
-            if (!form.checkValidity()) {
-                form.classList.remove('goyang'); void form.offsetWidth; form.classList.add('goyang');
-                form.reportValidity();
-                return;
-            }
-            var fd = new FormData(form);
-            var data = {
-                nama: (fd.get('nama') || '').toString().trim(),
-                jenis: fd.get('jenis'), waktuBeli: fd.get('waktuBeli'), tempat: fd.get('tempat')
-            };
-            sibuk = true;
-            if (tombol) { tombol.disabled = true; tombol.innerHTML = '<i class="bi bi-printer"></i> Mencetak struk...'; }
-
-            bersihError(form);
-            function cetakStruk() {
+        function cetakStruk(data) {
             tutup(function () {
                 wrap.classList.add('mencetak');
                 // di layar kecil, bawa printer ke tampilan
@@ -322,32 +302,13 @@
                     if (cetak) cetak.addEventListener('click', function () {
                         tutup(function () {
                             form.scrollIntoView({ behavior: kurangiGerak ? 'auto' : 'smooth', block: 'center' });
-                            var n = $('input[name="nama"]', form); if (n) { n.value = ''; n.focus({ preventScroll: true }); }
+                            var n = $('input[name="nama"]', form);
+                            if (n) { n.value = ''; n.focus({ preventScroll: true }); }
                         });
                     });
                 }, kurangiGerak ? 0 : 1100);
             });
-            }
-
-            fetch('cek-proses.php', { method: 'POST', body: new FormData(form) })
-                .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.error) throw new Error(j.error || 'Gagal memeriksa makanan.'); return j; }); })
-                .then(function (j) { data.server = j; cetakStruk(); })
-                .catch(function (err) {
-                    tampilError(form, err.message === 'Failed to fetch' ? 'Tidak bisa terhubung ke server.' : err.message);
-                    if (tombol) { tombol.disabled = false; tombol.innerHTML = labelTombol; }
-                    sibuk = false;
-                });
-        });
-    });
-
-    /*4b. PEMBAYARAN -> RESI (simpan ke database lewat payment-proses.php)*/
-    $$('form[data-bayar]').forEach(function (form) {
-        var wrap = $(form.getAttribute('data-target'));
-        if (!wrap) return;
-        var jendela = $('.struk-jendela', wrap);
-        var tombol = $('button[type="submit"]', form);
-        var labelTombol = tombol ? tombol.innerHTML : '';
-        var sibuk = false;
+        }
 
         form.addEventListener('submit', function (e) {
             e.preventDefault();
@@ -357,42 +318,23 @@
                 form.reportValidity();
                 return;
             }
-            sibuk = true; bersihError(form);
-            if (tombol) { tombol.disabled = true; tombol.innerHTML = '<i class="bi bi-printer"></i> Memproses...'; }
-            var metodeEl = $('input[name="metode"]:checked', form);
-            var metodeNama = metodeEl ? metodeEl.getAttribute('data-nama') : '';
+            var fd = new FormData(form);
+            var data = {
+                nama: (fd.get('nama') || '').toString().trim(),
+                jenis: fd.get('jenis'), waktuBeli: fd.get('waktuBeli'), tempat: fd.get('tempat')
+            };
+            sibuk = true;
+            if (tombol) { tombol.disabled = true; tombol.innerHTML = '<i class="bi bi-printer"></i> Mencetak struk...'; }
+            bersihError(form);
 
-            fetch('payment-proses.php', { method: 'POST', body: new FormData(form) })
-                .then(function (r) { return r.json().then(function (j) { if (!r.ok || j.error) throw new Error(j.error || 'Pembayaran gagal.'); return j; }); })
-                .then(function (j) {
-                    wrap.classList.add('mencetak');
-                    setTimeout(function () {
-                        var i = 0;
-                        function baris(k, v) {
-                            return '<div class="baris ketik" style="--i:' + (i++) + '"><span>' + k + '</span><i class="titik"></i><span class="nilai">' + v + '</span></div>';
-                        }
-                        jendela.innerHTML = '<article class="struk" data-status="layak">' +
-                            '<span class="cap s-layak">Lunas</span>' +
-                            '<h3 class="struk-judul ketik" style="--i:0">Pembayaran berhasil!</h3>' +
-                            '<hr class="garis-putus">' +
-                            baris('No. resi', esc(j.no_resi)) +
-                            baris('Paket', esc(j.paket)) +
-                            baris('Metode', esc(metodeNama)) +
-                            baris('Aktif sampai', esc(j.berakhir)) +
-                            '<hr class="garis-putus">' +
-                            '<div class="baris total ketik" style="--i:' + (i++) + '"><span>Total</span><i class="titik"></i><strong class="nilai">' + esc(j.jumlah) + '</strong></div>' +
-                            '<hr class="garis-putus">' +
-                            '<div class="barcode" aria-hidden="true"></div>' +
-                            '<p class="struk-logo">FoodDetector</p>' +
-                            '<div class="struk-tutup"><a class="btn btn-sm" href="dashboard.php"><i class="bi bi-arrow-right-circle"></i> Buka dashboard premium</a></div>' +
-                            '</article>';
-                        jendela.hidden = false;
-                        void wrap.offsetWidth;
-                        wrap.classList.add('tampil');
-                        wrap.classList.remove('mencetak');
-                        if (tombol) { tombol.innerHTML = 'Pembayaran selesai'; }   // tetap nonaktif supaya tidak bayar dobel
-                    }, kurangiGerak ? 0 : 1100);
+            fetch('cek-proses.php', { method: 'POST', body: new FormData(form) })
+                .then(function (r) {
+                    return r.json().then(function (j) {
+                        if (!r.ok || j.error) throw new Error(j.error || 'Gagal memeriksa makanan.');
+                        return j;
+                    });
                 })
+                .then(function (j) { data.server = j; cetakStruk(data); })
                 .catch(function (err) {
                     tampilError(form, err.message === 'Failed to fetch' ? 'Tidak bisa terhubung ke server.' : err.message);
                     if (tombol) { tombol.disabled = false; tombol.innerHTML = labelTombol; }
