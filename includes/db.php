@@ -21,7 +21,7 @@ try {
         ]
     );
 } catch (PDOException $e) {
-     exit($e->getMessage());
+    error_log($e->getMessage());  
     http_response_code(500);
     exit('Koneksi database gagal. Pastikan MySQL menyala dan database "food_detector" sudah di-import.');
 }
